@@ -94,7 +94,7 @@ class Driver:
     
     x1 = (ac3 * b6) >> 13
     x2 = (b1 * ((b6 * b6) >> 12)) >> 16
-    x3 = ((x1 + x3) + 2) >> 2
+    x3 = ((x1 + x2) + 2) >> 2
     b4 := (ac4 * (x3 + 32768)) >> 15
     b7 := (up - b3) * (50000 >> oversampling)
 
@@ -127,7 +127,9 @@ class Driver:
   // read uncompensated pressure value
   read_raw_pressure_ :
     reg_.write_u8 REG_CONTROL_ (REG_READPRESSURE_CMD_ + (oversampling << 6))
-    sleep --ms=5
+    // The conversion takes at most 4.5, 7.5, 13.5, or 25.5ms, depending on the oversampling.
+    // Until it is done, the registers contain the temperature.
+    sleep --ms=(2 + (3 << oversampling))
     up := reg_.read_u24_be REG_PRESSUREDATA_
     up >>= (8 - oversampling)
     return up
